@@ -104,6 +104,38 @@ object SilosRepository {
         return Resultado.Ok(Unit)
     }
 
+    /**
+     * GET ms-movimientos /api/movimientos?siloId=&tipo=
+     * El filtro lo aplica el servidor. Devuelve la lista sin tocar la lista global [movimientos].
+     */
+    suspend fun consultarMovimientos(
+        siloId: String? = null,
+        tipo: TipoMovimiento? = null
+    ): Resultado<List<Movimiento>> {
+        if (granjas.isEmpty()) cargarGranjas()
+        return when (val r = llamarApi { movimientosApi.listar(siloId, tipo?.name) }) {
+            is Resultado.Ok -> Resultado.Ok(r.data.map { m ->
+                val encontrado = obtenerSilo(m.siloId)
+                m.toModel(
+                    siloNombre = encontrado?.second?.nombre ?: "Silo desconocido",
+                    granjaNombre = encontrado?.first?.nombre ?: "-"
+                )
+            })
+            is Resultado.Error -> r
+        }
+    }
+
+    /**
+     * DELETE ms-movimientos /api/movimientos/{id} (solo administrador).
+     * Borra solo el registro del historial; el stock del silo no se modifica.
+     */
+    suspend fun eliminarMovimiento(id: String): Resultado<Unit> {
+        val r = llamarApi { movimientosApi.eliminar(id) }
+        if (r is Resultado.Error) return r
+        movimientos.removeAll { it.id == id }
+        return Resultado.Ok(Unit)
+    }
+
     /** POST ms-silos /api/silos (solo administrador). */
     suspend fun crearSilo(
         nombre: String,
