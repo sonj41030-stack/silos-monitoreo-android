@@ -1,5 +1,6 @@
 package com.sonj.silosmonitoreo.data.authapi
 
+import com.sonj.silosmonitoreo.data.api.ApiConfig
 import com.sonj.silosmonitoreo.data.api.TokenStore
 import okhttp3.OkHttpClient
 import retrofit2.Response
@@ -61,8 +62,8 @@ object AuthSession {
 }
 
 object AuthApiClient {
-    // 10.0.2.2 = tu PC desde el emulador. En celular fisico usa la IP de tu PC.
-    const val BASE_URL = "http://10.0.2.2:8081/"
+    // La direccion del servidor se cambia en un solo lugar: ApiConfig (HOST).
+    const val BASE_URL = ApiConfig.AUTH_URL
 
     val service: AuthApiService by lazy {
         val http = OkHttpClient.Builder()

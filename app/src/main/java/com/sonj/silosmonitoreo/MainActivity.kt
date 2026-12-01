@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.sonj.silosmonitoreo.data.PreferenciasManager
 import com.sonj.silosmonitoreo.data.SilosRepository
 import com.sonj.silosmonitoreo.data.auth.AuthRepository
 import com.sonj.silosmonitoreo.model.RolUsuario
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        PreferenciasManager.iniciar(applicationContext)
 
         setContent {
             SilosMonitoreoTheme {
