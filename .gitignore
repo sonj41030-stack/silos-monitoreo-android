@@ -17,3 +17,8 @@ local.properties
 .idea/
 
 build.log
+
+# Firma (no versionar)
+keystore.properties
+*.jks
+*.keystore
