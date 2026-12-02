@@ -52,7 +52,19 @@ interface MovimientosApi {
     suspend fun registrar(@Body request: MovimientoApiRequest): Response<MovimientoApiResponse>
 
     @GET("api/movimientos")
-    suspend fun listar(@Query("siloId") siloId: String? = null): Response<List<MovimientoApiResponse>>
+    suspend fun listar(
+        @Query("siloId") siloId: String? = null,
+        @Query("tipo") tipo: String? = null
+    ): Response<List<MovimientoApiResponse>>
+
+    @PUT("api/movimientos/{id}")
+    suspend fun actualizar(
+        @Path("id") movimientoId: String,
+        @Body request: MovimientoApiRequest
+    ): Response<MovimientoApiResponse>
+
+    @DELETE("api/movimientos/{id}")
+    suspend fun eliminar(@Path("id") movimientoId: String): Response<Unit>
 }
 
 /** API EXTERNA (Open-Meteo). No es nuestra: sin JWT y por HTTPS. */
