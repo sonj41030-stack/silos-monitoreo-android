@@ -41,6 +41,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import android.content.pm.ApplicationInfo
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.sonj.silosmonitoreo.data.auth.AuthRepository
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -53,10 +55,14 @@ fun LoginScreen(
 ) {
     val context = LocalContext.current
 
-    var usuarioEmail by remember { mutableStateOf("operador@silos.com") }
-    var contrasena by remember { mutableStateOf("operador123") }
-    var rolSeleccionado by remember { mutableStateOf(RolUsuario.OPERADOR) }
-    var mostrarContrasena by remember { mutableStateOf(false) }
+    // Las credenciales de prueba solo se rellenan en builds de depuración (Run desde Android Studio).
+    // El APK de release (no debuggable) abre con los campos vacíos.
+    val esDebug = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    var usuarioEmail by rememberSaveable { mutableStateOf(if (esDebug) "operador@silos.com" else "") }
+    var contrasena by remember { mutableStateOf(if (esDebug) "operador123" else "") }
+    var rolSeleccionado by rememberSaveable { mutableStateOf(RolUsuario.OPERADOR) }
+    var mostrarContrasena by rememberSaveable { mutableStateOf(false) }
     var errorMensaje by remember { mutableStateOf<String?>(null) }
 
     val scope = rememberCoroutineScope()
@@ -122,15 +128,17 @@ fun LoginScreen(
                     selected = (rol == rolSeleccionado),
                     onClick = {
                         rolSeleccionado = rol
-                        usuarioEmail = when (rol) {
-                            RolUsuario.OPERADOR -> "operador@silos.com"
-                            RolUsuario.ADMINISTRADOR -> "admin@silos.com"
-                            RolUsuario.JEFATURA -> "jefe@silos.com"
-                        }
-                        contrasena = when (rol) {
-                            RolUsuario.OPERADOR -> "operador123"
-                            RolUsuario.ADMINISTRADOR -> "admin123"
-                            RolUsuario.JEFATURA -> "jefe123"
+                        if (esDebug) {
+                            usuarioEmail = when (rol) {
+                                RolUsuario.OPERADOR -> "operador@silos.com"
+                                RolUsuario.ADMINISTRADOR -> "admin@silos.com"
+                                RolUsuario.JEFATURA -> "jefe@silos.com"
+                            }
+                            contrasena = when (rol) {
+                                RolUsuario.OPERADOR -> "operador123"
+                                RolUsuario.ADMINISTRADOR -> "admin123"
+                                RolUsuario.JEFATURA -> "jefe123"
+                            }
                         }
                         errorMensaje = null
                     },

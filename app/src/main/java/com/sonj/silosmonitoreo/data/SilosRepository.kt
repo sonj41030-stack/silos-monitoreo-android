@@ -30,9 +30,6 @@ object SilosRepository {
     val movimientos = mutableStateListOf<Movimiento>()
     val alertas = mutableStateListOf<Alerta>()
 
-    @Deprecated("Ya no se usa SQLite: los datos vienen de los microservicios. Quita esta llamada.")
-    fun cargarMovimientosDesdeDB(context: Context) { /* sin efecto */ }
-
     fun limpiar() {
         granjas.clear()
         movimientos.clear()
