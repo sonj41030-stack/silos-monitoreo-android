@@ -20,6 +20,18 @@ interface AuthApi {
 
     @GET("api/auth/me")
     suspend fun me(): Response<UsuarioApiResponse>
+
+    @PUT("api/auth/me")
+    suspend fun actualizarPerfil(@Body request: ActualizarPerfilRequest): Response<UsuarioApiResponse>
+
+    @PUT("api/auth/me/contrasena")
+    suspend fun cambiarContrasena(@Body request: CambiarContrasenaRequest): Response<MensajeApiResponse>
+
+    @POST("api/auth/recuperar")
+    suspend fun recuperar(@Body request: RecuperarRequest): Response<RecuperarResponse>
+
+    @POST("api/auth/restablecer")
+    suspend fun restablecer(@Body request: RestablecerRequest): Response<MensajeApiResponse>
 }
 
 /** Microservicio ms-silos (puerto 8082) */

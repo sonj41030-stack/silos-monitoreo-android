@@ -62,6 +62,7 @@ fun ChatOperativoScreen(
         RolUsuario.OPERADOR -> "Carlos Operador"
         RolUsuario.ADMINISTRADOR -> "Ana Administradora"
         RolUsuario.JEFATURA -> "Roberto Jefe"
+        RolUsuario.SUPERVISOR -> "Sofía Supervisora"
     }
 
     var textoMensaje by remember { mutableStateOf("") }
@@ -191,6 +192,7 @@ private fun TarjetaMensajeOperativo(
         RolUsuario.OPERADOR -> Color(0xFF2E9E5B)
         RolUsuario.ADMINISTRADOR -> Color(0xFF0288D1)
         RolUsuario.JEFATURA -> Color(0xFF7B1FA2)
+        RolUsuario.SUPERVISOR -> Color(0xFFEF6C00)
     }
 
     val alineacion = if (esMio) Alignment.End else Alignment.Start

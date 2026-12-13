@@ -29,6 +29,20 @@ data class UsuarioApiResponse(
     val rol: String
 )
 
+// Recuperar contraseña y perfil (ms-auth)
+data class RecuperarRequest(val email: String)
+
+/** codigo solo viene informado en modo académico (sin servidor de correo). */
+data class RecuperarResponse(val exito: Boolean, val mensaje: String, val codigo: String?)
+
+data class RestablecerRequest(val email: String, val codigo: String, val nuevaContrasena: String)
+
+data class MensajeApiResponse(val exito: Boolean, val mensaje: String)
+
+data class ActualizarPerfilRequest(val nombre: String, val fechaNacimiento: String) // yyyy-MM-dd
+
+data class CambiarContrasenaRequest(val contrasenaActual: String, val nuevaContrasena: String)
+
 // ── ms-silos ─────────────────────────────────────────────────────────
 data class SiloApiResponse(
     val id: String,

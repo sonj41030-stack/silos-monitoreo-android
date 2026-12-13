@@ -1,5 +1,7 @@
 package com.sonj.silosmonitoreo.ui.screens
 
+import com.sonj.silosmonitoreo.ui.components.MensajeFormulario
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +54,8 @@ import com.sonj.silosmonitoreo.model.RolUsuario
 @Composable
 fun LoginScreen(
     onIngresar: (RolUsuario) -> Unit,
-    onCrearCuentaClick: () -> Unit
+    onCrearCuentaClick: () -> Unit,
+    onOlvidasteContrasenaClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -120,7 +124,9 @@ fun LoginScreen(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(androidx.compose.foundation.rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             RolUsuario.entries.forEach { rol ->
@@ -133,11 +139,13 @@ fun LoginScreen(
                                 RolUsuario.OPERADOR -> "operador@silos.com"
                                 RolUsuario.ADMINISTRADOR -> "admin@silos.com"
                                 RolUsuario.JEFATURA -> "jefe@silos.com"
+                                RolUsuario.SUPERVISOR -> "supervisor@silos.com"
                             }
                             contrasena = when (rol) {
                                 RolUsuario.OPERADOR -> "operador123"
                                 RolUsuario.ADMINISTRADOR -> "admin123"
                                 RolUsuario.JEFATURA -> "jefe123"
+                                RolUsuario.SUPERVISOR -> "supervisor123"
                             }
                         }
                         errorMensaje = null
@@ -209,14 +217,14 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        if (errorMensaje != null) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = errorMensaje!!,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium
-            )
+        TextButton(
+            onClick = onOlvidasteContrasenaClick,
+            modifier = Modifier.align(Alignment.End)
+        ) {
+            Text("¿Olvidaste tu contraseña?")
         }
+
+        MensajeFormulario(texto = errorMensaje, esError = true)
 
         Spacer(modifier = Modifier.height(24.dp))
 

@@ -1,5 +1,9 @@
 package com.sonj.silosmonitoreo.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,9 +69,19 @@ fun TarjetaSilo(
     modifier: Modifier = Modifier
 ) {
     val estado = silo.estado
-    val colorEstado = colorDeEstado(estado)
+    // Animaciones: el color del estado y la barra de nivel cambian de forma suave
+    val colorEstado by animateColorAsState(
+        targetValue = colorDeEstado(estado),
+        animationSpec = tween(durationMillis = 600),
+        label = "colorEstadoSilo"
+    )
     val colorGrano = colorDeGrano(silo.tipoGrano)
-    val fraccion = (silo.porcentaje / 100f).coerceIn(0f, 1f)
+    val fraccionObjetivo = (silo.porcentaje / 100f).coerceIn(0f, 1f)
+    val fraccion by animateFloatAsState(
+        targetValue = fraccionObjetivo,
+        animationSpec = tween(durationMillis = 800),
+        label = "nivelSilo"
+    )
     val stockTn = (silo.porcentaje * silo.capacidadToneladas) / 100
 
     Card(

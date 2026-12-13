@@ -436,7 +436,7 @@ fun DetalleSiloScreen(
                 }
 
                 // Solo el administrador puede editar o eliminar el silo
-                if (rol == RolUsuario.ADMINISTRADOR) {
+                if (rol.puedeGestionarSilos) {
                     OutlinedButton(
                         onClick = { onEditarSilo(silo.id) },
                         shape = RoundedCornerShape(50),
@@ -452,7 +452,7 @@ fun DetalleSiloScreen(
                 }
 
                 // Acciones estrictas por rol: solo Operador y Administrador pueden registrar movimientos
-                if (rol != RolUsuario.JEFATURA) {
+                if (rol.puedeRegistrarMovimientos) {
                     Button(
                         onClick = { onRegistrarMovimiento(silo.id) },
                         shape = RoundedCornerShape(50),

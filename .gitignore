@@ -18,7 +18,9 @@ local.properties
 
 build.log
 
-# Firma (no versionar)
+# Firma: las contraseñas (keystore.properties) NO se suben.
+# La llave de esta evaluación (keystore/silos-release.jks) SÍ se sube, como pide la rúbrica.
 keystore.properties
 *.jks
 *.keystore
+!keystore/silos-release.jks

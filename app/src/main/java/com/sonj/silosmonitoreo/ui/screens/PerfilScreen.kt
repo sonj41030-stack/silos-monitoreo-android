@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Image
@@ -78,7 +79,8 @@ fun PerfilScreen(
     rol: RolUsuario = RolUsuario.OPERADOR,
     onVolver: () -> Unit,
     onIrAConfiguracion: () -> Unit,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onEditarPerfil: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val usuario = AuthRepository.usuarioAutenticado
@@ -87,12 +89,14 @@ fun PerfilScreen(
         RolUsuario.OPERADOR -> "Carlos Operador"
         RolUsuario.ADMINISTRADOR -> "Ana Administradora"
         RolUsuario.JEFATURA -> "Roberto Jefe"
+        RolUsuario.SUPERVISOR -> "Sofía Supervisora"
     }
 
     val emailMostrado = usuario?.email ?: when (rol) {
         RolUsuario.OPERADOR -> "operador@silos.com"
         RolUsuario.ADMINISTRADOR -> "admin@silos.com"
         RolUsuario.JEFATURA -> "jefe@silos.com"
+        RolUsuario.SUPERVISOR -> "supervisor@silos.com"
     }
 
     val iniciales = nombreMostrado.split(" ")
@@ -347,6 +351,24 @@ fun PerfilScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+
+            // ── Botón para editar nombre, fecha de nacimiento y contraseña ──
+            Button(
+                onClick = onEditarPerfil,
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Icon(Icons.Default.Edit, contentDescription = null)
+                Spacer(modifier = Modifier.width(10.dp))
+                Text("Editar perfil", fontWeight = FontWeight.SemiBold)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // ── Botón para ir a Configuración de la App ──
             Button(

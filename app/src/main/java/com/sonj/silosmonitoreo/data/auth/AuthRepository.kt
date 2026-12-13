@@ -3,6 +3,16 @@ package com.sonj.silosmonitoreo.data.auth
 import android.content.Context
 import com.google.gson.Gson
 import com.sonj.silosmonitoreo.data.SilosRepository
+import com.sonj.silosmonitoreo.data.api.ActualizarPerfilRequest
+import com.sonj.silosmonitoreo.data.api.ApiClient
+import com.sonj.silosmonitoreo.data.api.AuthApi
+import com.sonj.silosmonitoreo.data.api.CambiarContrasenaRequest
+import com.sonj.silosmonitoreo.data.api.MensajeApiResponse
+import com.sonj.silosmonitoreo.data.api.RecuperarRequest
+import com.sonj.silosmonitoreo.data.api.RecuperarResponse
+import com.sonj.silosmonitoreo.data.api.RestablecerRequest
+import com.sonj.silosmonitoreo.data.api.Resultado
+import com.sonj.silosmonitoreo.data.api.llamarApi
 import com.sonj.silosmonitoreo.data.authapi.AuthApiClient
 import com.sonj.silosmonitoreo.data.authapi.AuthLoginRequest
 import com.sonj.silosmonitoreo.data.authapi.AuthLoginResponse
@@ -49,7 +59,7 @@ object AuthRepository {
         val usuarioEncontrado = db.buscarUsuarioPorEmail(emailTrimmed)
             ?: return Pair(false, "El correo no está registrado en el sistema. Regístrate primero.")
 
-        if (usuarioEncontrado.contrasena != contrasena) {
+        if (!HashContrasena.verificar(contrasena, usuarioEncontrado.contrasena)) {
             return Pair(false, "Contraseña incorrecta. Revisa tus datos.")
         }
         if (usuarioEncontrado.rol != rol) {
@@ -156,12 +166,18 @@ object AuthRepository {
                 AuthSession.token = body.token
                 SilosRepository.cargarGranjas()
                 SilosRepository.cargarMovimientos()
+                // El perfil real vive en el servidor: se pide con el token recién obtenido.
+                // Si falla, se usan el nombre del login y los datos locales (modo degradado).
+                val perfilServidor = (llamarApi { authApi.me() } as? Resultado.Ok)?.data
+                val fechaServidor = perfilServidor?.fechaNacimiento?.let {
+                    runCatching { LocalDate.parse(it) }.getOrNull()
+                }
                 usuarioAutenticado = Usuario(
-                    id = local?.id ?: UUID.randomUUID().toString(),
-                    nombre = body.usuarioNombre ?: emailTrimmed,
+                    id = perfilServidor?.id ?: local?.id ?: UUID.randomUUID().toString(),
+                    nombre = perfilServidor?.nombre ?: body.usuarioNombre ?: emailTrimmed,
                     email = emailTrimmed,
                     contrasena = "",
-                    fechaNacimiento = local?.fechaNacimiento ?: LocalDate.of(2000, 1, 1),
+                    fechaNacimiento = fechaServidor ?: local?.fechaNacimiento ?: LocalDate.of(2000, 1, 1),
                     rol = rolReal,
                     tokenSesion = body.token
                 )
@@ -220,6 +236,67 @@ object AuthRepository {
         } catch (e: IOException) {
             Pair(false, MSG_SIN_CONEXION)
         }
+    }
+
+    // ---------------- Recuperar contraseña y perfil (ms-auth) ----------------
+
+    /** API de ms-auth con JWT. Se puede reemplazar en las pruebas. */
+    var authApi: AuthApi = ApiClient.authApi
+
+    /** Paso 1: pide un código de recuperación para el correo. */
+    suspend fun solicitarRecuperacion(email: String): Resultado<RecuperarResponse> {
+        ValidadorCuenta.errorEmail(email)?.let { return Resultado.Error(it) }
+        return llamarApi { authApi.recuperar(RecuperarRequest(email.trim())) }
+    }
+
+    /** Paso 2: cambia la contraseña con el código recibido. */
+    suspend fun restablecerContrasena(
+        email: String,
+        codigo: String,
+        nuevaContrasena: String
+    ): Resultado<MensajeApiResponse> {
+        ValidadorCuenta.errorEmail(email)?.let { return Resultado.Error(it) }
+        ValidadorCuenta.errorCodigo(codigo)?.let { return Resultado.Error(it) }
+        ValidadorCuenta.errorContrasena(nuevaContrasena)?.let { return Resultado.Error(it) }
+        return llamarApi {
+            authApi.restablecer(RestablecerRequest(email.trim(), codigo.trim(), nuevaContrasena))
+        }
+    }
+
+    /**
+     * Edita nombre y fecha de nacimiento. Si el servidor acepta el cambio, se actualiza
+     * el usuario en memoria y el registro local (SQLite).
+     */
+    suspend fun actualizarPerfil(
+        context: Context,
+        nombre: String,
+        fechaNacimiento: LocalDate
+    ): Resultado<Usuario?> {
+        val resultado = llamarApi {
+            authApi.actualizarPerfil(ActualizarPerfilRequest(nombre.trim(), fechaNacimiento.toString()))
+        }
+        return when (resultado) {
+            is Resultado.Error -> resultado
+            is Resultado.Ok -> {
+                val nuevoNombre = resultado.data.nombre
+                val nuevaFecha = LocalDate.parse(resultado.data.fechaNacimiento)
+                val actual = usuarioAutenticado
+                if (actual != null) {
+                    usuarioAutenticado = actual.copy(nombre = nuevoNombre, fechaNacimiento = nuevaFecha)
+                    withContext(Dispatchers.IO) {
+                        LocalDatabaseManager.getInstance(context)
+                            .actualizarPerfil(actual.email, nuevoNombre, nuevaFecha)
+                    }
+                }
+                Resultado.Ok(usuarioAutenticado)
+            }
+        }
+    }
+
+    suspend fun cambiarContrasena(actual: String, nueva: String): Resultado<MensajeApiResponse> {
+        ValidadorCuenta.errorContrasenaActual(actual)?.let { return Resultado.Error(it) }
+        ValidadorCuenta.errorContrasenaNueva(nueva, actual)?.let { return Resultado.Error(it) }
+        return llamarApi { authApi.cambiarContrasena(CambiarContrasenaRequest(actual, nueva)) }
     }
 
     fun cerrarSesion() {

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -138,6 +139,10 @@ private fun TarjetaOpcionRol(
         RolUsuario.JEFATURA -> Pair(
             Icons.Default.ManageAccounts,
             "Vista ejecutiva con métricas, estadísticas y reportes por granja."
+        )
+        RolUsuario.SUPERVISOR -> Pair(
+            Icons.Default.Visibility,
+            "Solo lectura: revisa silos, alertas e historial sin registrar ni editar."
         )
     }
 

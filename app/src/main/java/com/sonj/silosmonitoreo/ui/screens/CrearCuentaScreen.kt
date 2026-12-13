@@ -1,5 +1,8 @@
 package com.sonj.silosmonitoreo.ui.screens
 
+import com.sonj.silosmonitoreo.ui.components.MensajeFormulario
+import com.sonj.silosmonitoreo.ui.components.TextoErrorAnimado
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -153,7 +156,7 @@ fun CrearCuentaScreen(
                     )
                 }
             },
-            supportingText = { errNombre?.let { Text(it) } },
+            supportingText = { TextoErrorAnimado(errNombre) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
@@ -177,7 +180,7 @@ fun CrearCuentaScreen(
                     )
                 }
             },
-            supportingText = { errEmail?.let { Text(it) } },
+            supportingText = { TextoErrorAnimado(errEmail) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             shape = RoundedCornerShape(14.dp),
@@ -210,7 +213,7 @@ fun CrearCuentaScreen(
                     }
                 }
             },
-            supportingText = { errContrasena?.let { Text(it) } },
+            supportingText = { TextoErrorAnimado(errContrasena) },
             singleLine = true,
             visualTransformation = if (mostrarContrasena) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -296,7 +299,9 @@ fun CrearCuentaScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(androidx.compose.foundation.rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             RolUsuario.entries.forEach { rol ->
@@ -308,14 +313,7 @@ fun CrearCuentaScreen(
             }
         }
 
-        if (errorMensaje != null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = errorMensaje!!,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        MensajeFormulario(texto = errorMensaje, esError = true)
 
         Spacer(modifier = Modifier.height(24.dp))
 

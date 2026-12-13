@@ -1,5 +1,10 @@
 package com.sonj.silosmonitoreo
 
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +32,8 @@ import com.sonj.silosmonitoreo.ui.screens.ListaSilosScreen
 import com.sonj.silosmonitoreo.ui.screens.LoginScreen
 import com.sonj.silosmonitoreo.ui.screens.PantallaAlertasScreen
 import com.sonj.silosmonitoreo.ui.screens.PerfilScreen
+import com.sonj.silosmonitoreo.ui.screens.RecuperarContrasenaScreen
+import com.sonj.silosmonitoreo.ui.screens.EditarPerfilScreen
 import com.sonj.silosmonitoreo.ui.screens.ConfiguracionScreen
 import com.sonj.silosmonitoreo.ui.screens.ChatOperativoScreen
 import com.sonj.silosmonitoreo.ui.screens.SeleccionRolScreen
@@ -48,7 +55,20 @@ class MainActivity : ComponentActivity() {
                     NavHost(
                         navController = navController,
                         startDestination = AppDestinations.SPLASH,
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
+                        // Transiciones entre pantallas: desliza + desvanece
+                        enterTransition = {
+                            slideInHorizontally(initialOffsetX = { it / 4 }, animationSpec = tween(300)) + fadeIn(tween(300))
+                        },
+                        exitTransition = {
+                            slideOutHorizontally(targetOffsetX = { -it / 4 }, animationSpec = tween(300)) + fadeOut(tween(300))
+                        },
+                        popEnterTransition = {
+                            slideInHorizontally(initialOffsetX = { -it / 4 }, animationSpec = tween(300)) + fadeIn(tween(300))
+                        },
+                        popExitTransition = {
+                            slideOutHorizontally(targetOffsetX = { it / 4 }, animationSpec = tween(300)) + fadeOut(tween(300))
+                        }
                     ) {
                         // 0. SPLASH (logo animado de inicio)
                         composable(AppDestinations.SPLASH) {
@@ -71,7 +91,18 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onCrearCuentaClick = {
                                     navController.navigate(AppDestinations.CREAR_CUENTA)
+                                },
+                                onOlvidasteContrasenaClick = {
+                                    navController.navigate(AppDestinations.RECUPERAR_CONTRASENA)
                                 }
+                            )
+                        }
+
+                        // 1b. RECUPERAR CONTRASEÑA (correo → código → nueva contraseña)
+                        composable(AppDestinations.RECUPERAR_CONTRASENA) {
+                            RecuperarContrasenaScreen(
+                                onVolver = { navController.popBackStack() },
+                                onListo = { navController.popBackStack() }
                             )
                         }
 
@@ -261,6 +292,7 @@ class MainActivity : ComponentActivity() {
                                 rol = rol,
                                 onVolver = { navController.popBackStack() },
                                 onIrAConfiguracion = { navController.navigate("${AppDestinations.CONFIGURACION}/${rol.name}") },
+                                onEditarPerfil = { navController.navigate(AppDestinations.EDITAR_PERFIL) },
                                 onCerrarSesion = {
                                     AuthRepository.cerrarSesion()
                                     navController.navigate(AppDestinations.LOGIN) {
@@ -268,6 +300,11 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             )
+                        }
+
+                        // 10b. EDITAR PERFIL (nombre, fecha de nacimiento y contraseña)
+                        composable(AppDestinations.EDITAR_PERFIL) {
+                            EditarPerfilScreen(onVolver = { navController.popBackStack() })
                         }
 
                         // 11. CONFIGURACIÓN Y PERSONALIZACIÓN DE LA APP (Con control de acceso por rol)

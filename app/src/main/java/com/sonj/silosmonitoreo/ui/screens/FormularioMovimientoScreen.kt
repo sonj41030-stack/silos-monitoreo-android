@@ -1,5 +1,6 @@
 package com.sonj.silosmonitoreo.ui.screens
 
+import com.sonj.silosmonitoreo.ui.components.TextoErrorAnimado
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -218,7 +219,7 @@ fun FormularioMovimientoScreen(
                     }
                 },
                 supportingText = {
-                    estado.errorCantidad?.let { Text(it) }
+                    TextoErrorAnimado(estado.errorCantidad)
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -244,7 +245,7 @@ fun FormularioMovimientoScreen(
                     }
                 },
                 supportingText = {
-                    estado.errorResponsable?.let { Text(it) }
+                    TextoErrorAnimado(estado.errorResponsable)
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
@@ -270,7 +271,7 @@ fun FormularioMovimientoScreen(
                 },
                 supportingText = {
                     // Muestra el error o, si no hay, el contador de caracteres
-                    Text(estado.errorNotas ?: "${estado.notas.length}/100")
+                    TextoErrorAnimado(estado.errorNotas, "${estado.notas.length}/100")
                 },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()

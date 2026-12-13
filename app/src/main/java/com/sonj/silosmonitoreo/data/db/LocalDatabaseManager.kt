@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.sonj.silosmonitoreo.data.auth.HashContrasena
 import com.sonj.silosmonitoreo.model.Alerta
 import com.sonj.silosmonitoreo.model.EstadoSilo
 import com.sonj.silosmonitoreo.model.Movimiento
@@ -19,7 +20,7 @@ class LocalDatabaseManager(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "silos_monitoreo.db"
-        private const val DATABASE_VERSION = 4   // v4: tabla niveles_silos
+        private const val DATABASE_VERSION = 6   // v4: tabla niveles_silos; v5: usuario Supervisor; v6: contraseñas con hash
 
         // ── Tabla: usuarios ──────────────────────────────────────────────
         private const val TABLE_USUARIOS = "usuarios"
@@ -104,6 +105,14 @@ class LocalDatabaseManager(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // v5: agrega el usuario Supervisor a bases ya existentes (si no existe)
+        if (oldVersion in 2..4) {
+            val existe = db.rawQuery("SELECT 1 FROM $TABLE_USUARIOS WHERE $COLUMN_EMAIL = ?", arrayOf("supervisor@silos.com"))
+                .use { it.moveToFirst() }
+            if (!existe) {
+                insertarUsuarioDirecto(db, "u4", "Sofía Supervisora", "supervisor@silos.com", "supervisor123", "1990-08-12", RolUsuario.SUPERVISOR.name)
+            }
+        }
         // Agrega la tabla niveles_silos si se viene de una versión anterior sin ella
         if (oldVersion < 4) {
             db.execSQL(
@@ -136,6 +145,27 @@ class LocalDatabaseManager(context: Context) :
             db.execSQL("DROP TABLE IF EXISTS $TABLE_USUARIOS")
             onCreate(db)
         }
+        // v6: las contraseñas que estaban en texto plano pasan a guardarse con hash
+        if (oldVersion in 2..5) {
+            hashearContrasenasExistentes(db)
+        }
+    }
+
+    /** Convierte a hash las contraseñas guardadas en texto plano (migración v6). */
+    private fun hashearContrasenasExistentes(db: SQLiteDatabase) {
+        val pendientes = mutableListOf<Pair<String, String>>()
+        db.rawQuery("SELECT $COLUMN_ID, $COLUMN_PASSWORD FROM $TABLE_USUARIOS", null).use { c ->
+            while (c.moveToNext()) {
+                val clave = c.getString(1) ?: ""
+                if (clave.isNotBlank() && !HashContrasena.esHash(clave)) {
+                    pendientes.add(c.getString(0) to clave)
+                }
+            }
+        }
+        for ((id, clave) in pendientes) {
+            val values = ContentValues().apply { put(COLUMN_PASSWORD, HashContrasena.hashear(clave)) }
+            db.update(TABLE_USUARIOS, values, "$COLUMN_ID = ?", arrayOf(id))
+        }
     }
 
     // ── Usuarios predeterminados ─────────────────────────────────────────
@@ -143,6 +173,7 @@ class LocalDatabaseManager(context: Context) :
         insertarUsuarioDirecto(db, "u1", "Carlos Operador", "operador@silos.com", "operador123", "1995-05-15", RolUsuario.OPERADOR.name)
         insertarUsuarioDirecto(db, "u2", "Ana Administradora", "admin@silos.com", "admin123", "1988-10-20", RolUsuario.ADMINISTRADOR.name)
         insertarUsuarioDirecto(db, "u3", "Roberto Jefe", "jefe@silos.com", "jefe123", "1980-02-01", RolUsuario.JEFATURA.name)
+        insertarUsuarioDirecto(db, "u4", "Sofía Supervisora", "supervisor@silos.com", "supervisor123", "1990-08-12", RolUsuario.SUPERVISOR.name)
     }
 
     private fun insertarUsuarioDirecto(
@@ -158,7 +189,7 @@ class LocalDatabaseManager(context: Context) :
             put(COLUMN_ID, id)
             put(COLUMN_NOMBRE, nombre)
             put(COLUMN_EMAIL, email.lowercase())
-            put(COLUMN_PASSWORD, password)
+            put(COLUMN_PASSWORD, HashContrasena.hashear(password))
             put(COLUMN_FECHA_NAC, fechaNac)
             put(COLUMN_ROL, rol)
             put(COLUMN_TOKEN, "token_simulado_${UUID.randomUUID()}")
@@ -173,7 +204,7 @@ class LocalDatabaseManager(context: Context) :
             put(COLUMN_ID, usuario.id)
             put(COLUMN_NOMBRE, usuario.nombre)
             put(COLUMN_EMAIL, usuario.email.lowercase())
-            put(COLUMN_PASSWORD, usuario.contrasena)
+            put(COLUMN_PASSWORD, HashContrasena.asegurar(usuario.contrasena)) // nunca en texto plano
             put(COLUMN_FECHA_NAC, usuario.fechaNacimiento.toString())
             put(COLUMN_ROL, usuario.rol.name)
             put(COLUMN_TOKEN, usuario.tokenSesion)
@@ -206,6 +237,17 @@ class LocalDatabaseManager(context: Context) :
             }
         }
         return null
+    }
+
+    /** Actualiza nombre y fecha de nacimiento del usuario local (perfil editado). */
+    fun actualizarPerfil(email: String, nombre: String, fechaNacimiento: LocalDate): Boolean {
+        val values = ContentValues().apply {
+            put(COLUMN_NOMBRE, nombre)
+            put(COLUMN_FECHA_NAC, fechaNacimiento.toString())
+        }
+        return writableDatabase.update(
+            TABLE_USUARIOS, values, "$COLUMN_EMAIL = ?", arrayOf(email.lowercase().trim())
+        ) > 0
     }
 
     fun actualizarTokenUsuario(email: String, token: String) {

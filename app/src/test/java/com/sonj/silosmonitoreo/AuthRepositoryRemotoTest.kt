@@ -2,7 +2,10 @@ package com.sonj.silosmonitoreo
 
 import android.content.Context
 import com.sonj.silosmonitoreo.data.SilosRepository
+import com.sonj.silosmonitoreo.data.api.ApiClient
+import com.sonj.silosmonitoreo.data.api.AuthApi
 import com.sonj.silosmonitoreo.data.api.MovimientosApi
+import com.sonj.silosmonitoreo.data.api.UsuarioApiResponse
 import com.sonj.silosmonitoreo.data.api.SilosApi
 import com.sonj.silosmonitoreo.data.api.TokenStore
 import com.sonj.silosmonitoreo.data.auth.AuthRepository
@@ -27,6 +30,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 import java.io.IOException
 import java.time.LocalDate
@@ -34,6 +38,7 @@ import java.time.LocalDate
 class AuthRepositoryRemotoTest {
 
     private val auth = mockk<AuthApiService>()
+    private val perfilApi = mockk<AuthApi>()
     private val db = mockk<LocalDatabaseManager>(relaxed = true)
     private val context = mockk<Context>(relaxed = true)
     private val silosApi = mockk<SilosApi>()
@@ -45,6 +50,9 @@ class AuthRepositoryRemotoTest {
     fun setUp() {
         mockkObject(AuthApiClient)
         every { AuthApiClient.service } returns auth
+        // Perfil del servidor (GET /me): por defecto responde un error, como si no estuviera disponible
+        AuthRepository.authApi = perfilApi
+        coEvery { perfilApi.me() } returns Response.error(500, "".toResponseBody(null))
         mockkObject(LocalDatabaseManager.Companion)
         every { LocalDatabaseManager.getInstance(any()) } returns db
         every { db.buscarUsuarioPorEmail(any()) } returns null
@@ -59,6 +67,7 @@ class AuthRepositoryRemotoTest {
     @After
     fun tearDown() {
         AuthRepository.cerrarSesion()
+        AuthRepository.authApi = ApiClient.authApi
         unmockkAll()
     }
 
@@ -241,5 +250,34 @@ class AuthRepositoryRemotoTest {
         every { db.guardarUsuario(any()) } returns false
         val r = AuthRepository.registrarNuevoUsuario(context, "Ana Perez", "ana@silos.com", "clave123", nacimiento, RolUsuario.OPERADOR)
         assertFalse(r.first)
+    }
+
+    @Test
+    fun login_remoto_toma_nombre_y_fecha_del_servidor() = runTest {
+        coEvery { auth.login(any()) } returns Response.success(loginOk)
+        coEvery { perfilApi.me() } returns Response.success(
+            UsuarioApiResponse("srv-1", "Nombre Servidor", "ana@silos.com", "1991-01-15", "ADMINISTRADOR")
+        )
+        every { db.buscarUsuarioPorEmail(any()) } returns usuarioLocal()
+
+        val (ok, _) = AuthRepository.loginRemoto(context, "ana@silos.com", "clave123", RolUsuario.ADMINISTRADOR)
+
+        assertTrue(ok)
+        assertEquals("Nombre Servidor", AuthRepository.usuarioAutenticado?.nombre)
+        assertEquals(LocalDate.of(1991, 1, 15), AuthRepository.usuarioAutenticado?.fechaNacimiento)
+        assertEquals("srv-1", AuthRepository.usuarioAutenticado?.id)
+    }
+
+    @Test
+    fun login_remoto_sin_perfil_del_servidor_usa_datos_locales() = runTest {
+        coEvery { auth.login(any()) } returns Response.success(loginOk)
+        val local = usuarioLocal()
+        every { db.buscarUsuarioPorEmail(any()) } returns local
+
+        val (ok, _) = AuthRepository.loginRemoto(context, "ana@silos.com", "clave123", RolUsuario.ADMINISTRADOR)
+
+        assertTrue(ok)
+        assertEquals("Ana Admin", AuthRepository.usuarioAutenticado?.nombre)
+        assertEquals(local.fechaNacimiento, AuthRepository.usuarioAutenticado?.fechaNacimiento)
     }
 }

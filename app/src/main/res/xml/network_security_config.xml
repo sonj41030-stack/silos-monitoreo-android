@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Seguridad de red:
+  - Por defecto SOLO se permite HTTPS (por ejemplo la API de clima Open-Meteo).
+  - El tráfico HTTP en claro se permite únicamente hacia el PC de desarrollo donde corren los
+    microservicios locales (emulador = 10.0.2.2). Si pruebas con un teléfono físico, agrega
+    aquí la IP de tu PC en la red WiFi.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

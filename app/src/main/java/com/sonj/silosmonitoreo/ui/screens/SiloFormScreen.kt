@@ -1,5 +1,6 @@
 package com.sonj.silosmonitoreo.ui.screens
 
+import com.sonj.silosmonitoreo.ui.components.TextoErrorAnimado
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -167,7 +168,7 @@ private fun CampoSilo(
         onValueChange = onCambio,
         label = { Text(etiqueta) },
         isError = error != null,
-        supportingText = { error?.let { Text(it) } },
+        supportingText = { TextoErrorAnimado(error) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (numerico) KeyboardType.Number else KeyboardType.Text),
         shape = RoundedCornerShape(14.dp),

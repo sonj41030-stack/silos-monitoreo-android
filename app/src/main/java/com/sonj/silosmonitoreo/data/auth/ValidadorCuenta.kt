@@ -13,6 +13,7 @@ object ValidadorCuenta {
     fun errorNombre(nombre: String): String? = when {
         nombre.isBlank() -> "Ingresa tu nombre completo."
         nombre.trim().length < 3 -> "El nombre debe tener al menos 3 caracteres."
+        nombre.trim().length > 120 -> "El nombre no puede superar los 120 caracteres."
         else -> null
     }
 
@@ -26,6 +27,29 @@ object ValidadorCuenta {
 
     fun errorContrasena(contrasena: String): String? =
         if (contrasena.length < 6) "La contraseña debe tener al menos 6 caracteres." else null
+
+    /** Código de recuperación: exactamente 6 dígitos. */
+    fun errorCodigo(codigo: String): String? = when {
+        codigo.isBlank() -> "Ingresa el código de 6 dígitos."
+        !Regex("^\\d{6}$").matches(codigo.trim()) -> "El código debe tener exactamente 6 dígitos."
+        else -> null
+    }
+
+    fun errorConfirmacion(contrasena: String, confirmacion: String): String? = when {
+        confirmacion.isBlank() -> "Repite la contraseña."
+        contrasena != confirmacion -> "Las contraseñas no coinciden."
+        else -> null
+    }
+
+    fun errorContrasenaActual(actual: String): String? =
+        if (actual.isBlank()) "Ingresa tu contraseña actual." else null
+
+    /** Contraseña nueva al cambiarla desde el perfil: mínimo 6 y distinta a la actual. */
+    fun errorContrasenaNueva(nueva: String, actual: String): String? = when {
+        errorContrasena(nueva) != null -> errorContrasena(nueva)
+        nueva == actual -> "La nueva contraseña debe ser distinta a la actual."
+        else -> null
+    }
 
     fun errorFechaNacimiento(dia: String, mes: String, anio: String): String? {
         val d = dia.trim().toIntOrNull()

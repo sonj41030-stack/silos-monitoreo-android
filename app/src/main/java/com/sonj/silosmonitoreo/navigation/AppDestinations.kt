@@ -15,4 +15,6 @@ object AppDestinations {
     const val CONFIGURACION = "configuracion"
     const val CHAT_OPERATIVO = "chat_operativo"
     const val FORMULARIO_SILO = "formulario_silo"
+    const val RECUPERAR_CONTRASENA = "recuperar_contrasena"
+    const val EDITAR_PERFIL = "editar_perfil"
 }

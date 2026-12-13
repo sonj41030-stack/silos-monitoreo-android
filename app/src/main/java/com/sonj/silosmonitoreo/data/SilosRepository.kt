@@ -14,6 +14,7 @@ import com.sonj.silosmonitoreo.model.Alerta
 import com.sonj.silosmonitoreo.model.EstadoSilo
 import com.sonj.silosmonitoreo.model.Granja
 import com.sonj.silosmonitoreo.model.Movimiento
+import com.sonj.silosmonitoreo.model.OperacionMovimiento
 import com.sonj.silosmonitoreo.model.Silo
 import com.sonj.silosmonitoreo.model.TipoMovimiento
 import java.util.UUID
@@ -94,7 +95,8 @@ object SilosRepository {
             movimientosApi.registrar(MovimientoApiRequest(siloId, tipo.name, kg, notas.trim().ifBlank { null }))
         }
         if (historial is Resultado.Error) {
-            val inverso = if (tipo == TipoMovimiento.ENTRADA) TipoMovimiento.SALIDA else TipoMovimiento.ENTRADA
+            // Polimorfismo: cada operación sabe cuál es su inversa (ver OperacionMovimiento)
+            val inverso = OperacionMovimiento.de(tipo).inversa().tipo
             llamarApi { silosApi.ajustar(siloId, AjusteSiloRequest(inverso.name, kg)) }
             return Resultado.Error("No se pudo guardar el historial; el stock se revirtió. ${historial.mensaje}")
         }

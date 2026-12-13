@@ -220,7 +220,7 @@ fun ListaSilosScreen(
                                     onCambiarRol()
                                 }
                             )
-                            if (rol == RolUsuario.ADMINISTRADOR) {
+                            if (rol.puedeGestionarSilos) {
                                 DropdownMenuItem(
                                     text = { Text("Nuevo silo") },
                                     leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -255,7 +255,7 @@ fun ListaSilosScreen(
         },
         floatingActionButton = {
             // ÚNICAMENTE Operador y Administrador pueden registrar movimientos en el campo
-            if (rol != RolUsuario.JEFATURA) {
+            if (rol.puedeRegistrarMovimientos) {
                 FloatingActionButton(
                     onClick = onRegistrarMovimientoClick,
                     containerColor = MaterialTheme.colorScheme.tertiary,
