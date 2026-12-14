@@ -36,6 +36,9 @@ class FormularioMovimientoViewModel(application: Application) : AndroidViewModel
     private val _uiState = MutableStateFlow(FormularioMovimientoUiState())
     val uiState: StateFlow<FormularioMovimientoUiState> = _uiState.asStateFlow()
 
+    // Evita registrar dos veces si se toca "Guardar" seguido
+    private var enviando = false
+
     fun obtenerSilos(): List<Pair<String, Silo>> {
         return SilosRepository.granjas.flatMap { granja ->
             granja.silos.map { silo -> Pair(granja.nombre, silo) }
@@ -83,6 +86,7 @@ class FormularioMovimientoViewModel(application: Application) : AndroidViewModel
     }
 
     fun guardarMovimiento() {
+        if (enviando) return
         val estado = _uiState.value
 
         if (estado.siloSeleccionadoId.isBlank()) {
@@ -109,15 +113,17 @@ class FormularioMovimientoViewModel(application: Application) : AndroidViewModel
 
         val cantidad = estado.cantidad.trim().toInt()
 
-        // Todos los campos son válidos: se guarda en SQLite
         // Campos validos: se envia al microservicio
+        enviando = true
         viewModelScope.launch {
             val resultado = SilosRepository.registrarMovimiento(
                 siloId = estado.siloSeleccionadoId,
                 tipo = estado.tipoMovimiento,
                 cantidadTn = cantidad,
-                notas = estado.notas.trim()
+                // El servidor guarda la cuenta que inicio sesion; el nombre escrito va en la nota
+                notas = "Responsable: ${estado.responsable.trim()}. ${estado.notas.trim()}".trim().take(255)
             )
+            enviando = false
             when (resultado) {
                 is Resultado.Ok -> _uiState.update { it.copy(movimientoGuardado = true, mensajeError = null) }
                 is Resultado.Error -> _uiState.update { it.copy(mensajeError = resultado.mensaje) }

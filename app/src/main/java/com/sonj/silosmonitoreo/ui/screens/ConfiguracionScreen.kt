@@ -261,7 +261,7 @@ fun ConfiguracionScreen(
 
             // ── 3. Parámetros del Monitoreo y Colores (CONTROL POR ROL) ──
             if (esJefatura) {
-                // Jefatura tiene acceso completo a modificar colores y umbrales telemétricos
+                // Jefatura tiene acceso completo a modificar los colores de estado
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -357,20 +357,6 @@ fun ConfiguracionScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Umbral Crítico
-                        Text(
-                            text = "Umbral Crítico: < ${PreferenciasManager.umbralCriticoPorcentaje.toInt()}% de capacidad",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Slider(
-                            value = PreferenciasManager.umbralCriticoPorcentaje,
-                            onValueChange = { PreferenciasManager.umbralCriticoPorcentaje = it },
-                            valueRange = 10f..25f,
-                            steps = 2
-                        )
                     }
                 }
             } else {
@@ -401,7 +387,7 @@ fun ConfiguracionScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "La modificación de colores y umbrales telemétricos está reservada para Jefatura. Tu rol (${rol.etiqueta}) tiene permisos de operación.",
+                                text = "La modificación de los colores de estado está reservada para Jefatura. Tu rol (${rol.etiqueta}) tiene permisos de operación.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -411,65 +397,6 @@ fun ConfiguracionScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-
-            // ── 4. Notificaciones y Alertas Sonoras ──
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Alertas Telemétricas de Silos",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("Avisos sonoros (< 15%)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Sonido de alarma en silos críticos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(
-                            checked = PreferenciasManager.alertasSonoras,
-                            onCheckedChange = { PreferenciasManager.alertasSonoras = it }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("Vibración táctil", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Alerta háptica en galpones ruidosos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(
-                            checked = PreferenciasManager.vibracionActiva,
-                            onCheckedChange = { PreferenciasManager.vibracionActiva = it }
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
 
             // Botón Restaurar Configuración Predeterminada
             OutlinedButton(

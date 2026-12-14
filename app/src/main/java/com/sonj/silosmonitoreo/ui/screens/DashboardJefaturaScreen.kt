@@ -52,7 +52,7 @@ fun DashboardJefaturaScreen(
 
     val totalSilos = todosLosSilos.size
     val totalCapacidad = todosLosSilos.sumOf { it.capacidadToneladas }
-    val totalLleno = todosLosSilos.sumOf { (it.porcentaje * it.capacidadToneladas) / 100 }
+    val totalLleno = todosLosSilos.sumOf { it.toneladasActuales }
     val promedioOcupacion = if (totalCapacidad > 0) (totalLleno * 100) / totalCapacidad else 0
     val totalCriticos = todosLosSilos.count { it.estado == EstadoSilo.CRITICO }
     val totalAdvertencia = todosLosSilos.count { it.estado == EstadoSilo.ADVERTENCIA }
@@ -60,7 +60,7 @@ fun DashboardJefaturaScreen(
 
     // Desglose por tipo de grano
     val granosMap = todosLosSilos.groupBy { it.tipoGrano }.mapValues { entry ->
-        entry.value.sumOf { (it.porcentaje * it.capacidadToneladas) / 100 }
+        entry.value.sumOf { it.toneladasActuales }
     }
 
     Scaffold(
@@ -260,7 +260,7 @@ fun DashboardJefaturaScreen(
 
             granjas.forEach { granja ->
                 val cap = granja.silos.sumOf { it.capacidadToneladas }
-                val lleno = granja.silos.sumOf { (it.porcentaje * it.capacidadToneladas) / 100 }
+                val lleno = granja.silos.sumOf { it.toneladasActuales }
                 val pct = if (cap > 0) (lleno * 100) / cap else 0
 
                 Card(

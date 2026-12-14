@@ -39,12 +39,12 @@ data class ListaSilosUiState(
     fun promedioOcupacion(granjas: List<Granja>): Int {
         val todos = granjas.flatMap { it.silos }
         val totalCap = todos.sumOf { it.capacidadToneladas }
-        val totalLleno = todos.sumOf { (it.porcentaje * it.capacidadToneladas) / 100 }
+        val totalLleno = todos.sumOf { it.toneladasActuales }
         return if (totalCap > 0) (totalLleno * 100) / totalCap else 0
     }
 
     fun totalStock(granjas: List<Granja>): Int =
-        granjas.flatMap { it.silos }.sumOf { (it.porcentaje * it.capacidadToneladas) / 100 }
+        granjas.flatMap { it.silos }.sumOf { it.toneladasActuales }
 
     fun totalCapacidad(granjas: List<Granja>): Int =
         granjas.flatMap { it.silos }.sumOf { it.capacidadToneladas }

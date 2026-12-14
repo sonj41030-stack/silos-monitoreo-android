@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,13 +64,13 @@ fun CrearCuentaScreen(
     val scope = rememberCoroutineScope()
     var cargando by remember { mutableStateOf(false) }
 
-    var nombre by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
+    var nombre by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
-    var diaText by remember { mutableStateOf("15") }
-    var mesText by remember { mutableStateOf("05") }
-    var anioText by remember { mutableStateOf("2000") }
-    var rolSeleccionado by remember { mutableStateOf(RolUsuario.OPERADOR) }
+    var diaText by rememberSaveable { mutableStateOf("15") }
+    var mesText by rememberSaveable { mutableStateOf("05") }
+    var anioText by rememberSaveable { mutableStateOf("2000") }
+    var rolSeleccionado by rememberSaveable { mutableStateOf(RolUsuario.OPERADOR) }
     var mostrarContrasena by remember { mutableStateOf(false) }
     var errorMensaje by remember { mutableStateOf<String?>(null) }
 

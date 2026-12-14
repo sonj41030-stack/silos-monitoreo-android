@@ -95,7 +95,7 @@ fun DetalleSiloScreen(
         } else {
             val estado = silo.estado
             val color = colorDeEstado(estado)
-            val toneladasOcupadas = (silo.porcentaje * silo.capacidadToneladas) / 100
+            val toneladasOcupadas = silo.toneladasActuales
             val toneladasLibres = silo.capacidadToneladas - toneladasOcupadas
 
             Column(

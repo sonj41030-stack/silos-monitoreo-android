@@ -82,7 +82,7 @@ fun TarjetaSilo(
         animationSpec = tween(durationMillis = 800),
         label = "nivelSilo"
     )
-    val stockTn = (silo.porcentaje * silo.capacidadToneladas) / 100
+    val stockTn = silo.toneladasActuales
 
     Card(
         modifier = modifier.fillMaxWidth(),

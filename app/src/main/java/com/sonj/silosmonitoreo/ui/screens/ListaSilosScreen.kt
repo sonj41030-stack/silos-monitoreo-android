@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
@@ -62,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sonj.silosmonitoreo.data.ChatRepository
 import com.sonj.silosmonitoreo.data.Clima
+import com.sonj.silosmonitoreo.data.SilosRepository
 import com.sonj.silosmonitoreo.data.api.Resultado
 import com.sonj.silosmonitoreo.model.EstadoSilo
 import com.sonj.silosmonitoreo.model.Granja
@@ -97,6 +97,11 @@ fun ListaSilosScreen(
     // API externa: clima ambiente
     val clima by viewModel.clima.collectAsState()
     LaunchedEffect(Unit) { viewModel.cargarClima() }
+
+    // Si al iniciar sesion ms-silos no respondio, se vuelve a pedir la lista
+    LaunchedEffect(Unit) {
+        if (SilosRepository.granjas.isEmpty()) SilosRepository.cargarGranjas()
+    }
 
     val filtroGranjaSeleccionada = uiState.filtroGranja
     val filtroEstadoSeleccionado = uiState.filtroEstado
@@ -210,14 +215,6 @@ fun ListaSilosScreen(
                                 onClick = {
                                     menuMasOpcionesAbierto = false
                                     onVerHistorialClick()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Cambiar Rol") },
-                                leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
-                                onClick = {
-                                    menuMasOpcionesAbierto = false
-                                    onCambiarRol()
                                 }
                             )
                             if (rol.puedeGestionarSilos) {
@@ -495,7 +492,7 @@ private fun TarjetaEncabezadoGranja(granja: Granja, rol: RolUsuario) {
                 val extraInfo = when (rol) {
                     RolUsuario.JEFATURA -> {
                         val totalCap = granja.silos.sumOf { it.capacidadToneladas }
-                        val totalStock = granja.silos.sumOf { (it.porcentaje * it.capacidadToneladas) / 100 }
+                        val totalStock = granja.silos.sumOf { it.toneladasActuales }
                         " • Stock: $totalStock / $totalCap Tn"
                     }
                     RolUsuario.ADMINISTRADOR -> {
